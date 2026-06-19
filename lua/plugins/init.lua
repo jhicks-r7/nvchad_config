@@ -1,7 +1,21 @@
 return {
   {
     "stevearc/conform.nvim",
-    opts = require "configs.conform",
+    opts = function(_, opts)
+      opts = opts or {}
+      opts.notify_on_error = false
+      opts.formatters_by_ft = require("configs.conform").formatters_by_ft
+      return opts
+    end,
+  },
+
+  {
+    "mason-org/mason.nvim",
+    opts = function(_, opts)
+      opts = opts or {}
+      opts.PATH = "prepend"
+      return opts
+    end,
   },
 
   {
@@ -9,6 +23,34 @@ return {
     config = function()
       require "configs.lspconfig"
     end,
+  },
+
+  {
+    "hrsh7th/nvim-cmp",
+    opts = function(_, opts)
+      opts = opts or {}
+      local prev_enabled = opts.enabled
+
+      opts.enabled = function()
+        if vim.g.cmptoggle == false then
+          return false
+        end
+
+        if type(prev_enabled) == "function" then
+          local ok, enabled = pcall(prev_enabled)
+          return ok and enabled or true
+        end
+
+        return prev_enabled == nil and true or prev_enabled
+      end
+
+      return opts
+    end,
+  },
+
+  {
+    "folke/which-key.nvim",
+    enabled = true,
   },
 
   {
@@ -44,8 +86,13 @@ return {
   {
     "debugloop/telescope-undo.nvim",
     dependencies = { "nvim-telescope/telescope.nvim" },
+  },
+
+  {
+    "max397574/better-escape.nvim",
+    event = "InsertEnter",
     config = function()
-      pcall(require("telescope").load_extension, "undo")
+      require("better_escape").setup()
     end,
   },
 

@@ -23,8 +23,15 @@ require("lazy").setup({
   { import = "plugins" },
 }, lazy_config)
 
--- load theme
-pcall(dofile, vim.g.base46_cache .. "defaults")
+local defaults = vim.g.base46_cache .. "defaults"
+if not vim.uv.fs_stat(defaults) then
+  pcall(function()
+    require("base46").load_all_highlights()
+  end)
+end
+
+-- load theme cache (if available)
+pcall(dofile, defaults)
 pcall(dofile, vim.g.base46_cache .. "statusline")
 
 require "options"

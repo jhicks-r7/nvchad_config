@@ -21,3 +21,9 @@ opt.signcolumn = "yes"
 opt.isfname:append "@-@"
 
 opt.updatetime = 50
+
+-- Make Mason-installed tools discoverable by LSP/formatter plugins.
+local mason_bin = vim.fn.stdpath "data" .. "/mason/bin"
+if vim.fn.isdirectory(mason_bin) == 1 and not vim.env.PATH:find(mason_bin, 1, true) then
+  vim.env.PATH = mason_bin .. ":" .. vim.env.PATH
+end
